@@ -5,7 +5,7 @@
 
 struct battery_status_state {
     uint8_t level;
-#if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
+#if IS_ENABLED(CONFIG_USB_DEVICE_STACK) || defined(CONFIG_SOC_NRF52840)
     bool usb_present;
 #endif
 };

@@ -12,6 +12,9 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/events/usb_conn_state_changed.h>
 #include <zmk/split/bluetooth/peripheral.h>
 #include <zmk/usb.h>
+#if defined(CONFIG_SOC_NRF52840)
+#include <soc.h>
+#endif
 
 #include "animation.h"
 #include "battery.h"
@@ -62,9 +65,9 @@ static void draw_canvas(lv_obj_t *widget, lv_color_t cbuf[], const struct status
 static void set_battery_status(struct zmk_widget_screen *widget,
                                struct battery_status_state state) {
 
-#if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
+#if IS_ENABLED(CONFIG_USB_DEVICE_STACK) || defined(CONFIG_SOC_NRF52840)
     widget->state.charging = state.usb_present;
-#endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK) */
+#endif
 
     widget->state.battery = state.level;
 
@@ -98,7 +101,11 @@ static struct battery_status_state battery_status_get_state(const zmk_event_t *e
         .level = (ev != NULL) ? ev->state_of_charge : zmk_battery_state_of_charge(),
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
         .usb_present = zmk_usb_is_powered(),
-#endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK) */
+#elif defined(CONFIG_SOC_NRF52840)
+        /* CODEKEEB: a split peripheral has no USB stack, but the chip
+         * still knows whether there is power on the cable. */
+        .usb_present = (NRF_POWER->USBREGSTATUS & POWER_USBREGSTATUS_VBUSDETECT_Msk) != 0,
+#endif
     };
 }
 
