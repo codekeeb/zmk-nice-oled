@@ -34,6 +34,7 @@ const lv_img_dsc_t *crystal_imgs[] = {
 #include <zmk/event_manager.h>
 #include <nice_oled/events/oled_anim_changed.h>
 #include <nice_oled/oled_anim.h>
+#include <nice_oled/oled_image.h>
 #if IS_ENABLED(CONFIG_NICE_OLED_TOAST)
 #include <nice_oled/toast.h>
 #endif
@@ -230,18 +231,69 @@ static const struct sel_anim sel_anims[] = {
 static lv_obj_t *sel_art = NULL;
 static lv_obj_t *sel_canvas = NULL;
 
+/* CODEKEEB: the customer's own picture. Placed where the animations are:
+ * below the icons, and above the strip where the notices appear. */
+static lv_img_dsc_t custom_dsc[NICE_OLED_IMAGE_MAX_FRAMES];
+static const lv_img_dsc_t *custom_imgs[NICE_OLED_IMAGE_MAX_FRAMES];
+
+static bool custom_apply(void) {
+    struct nice_oled_image_info image = nice_oled_image_info_get();
+
+    if (image.count == 0) {
+        return false;
+    }
+
+    for (uint8_t f = 0; f < image.count; f++) {
+        const uint8_t *data = nice_oled_image_frame(f);
+
+        if (data == NULL) {
+            return false;
+        }
+
+        custom_dsc[f] = (lv_img_dsc_t){
+            .header.cf = LV_IMG_CF_INDEXED_1BIT,
+            .header.w = NICE_OLED_IMAGE_W,
+            .header.h = NICE_OLED_IMAGE_H,
+            .data_size = 8 + NICE_OLED_IMAGE_FRAME_BYTES,
+            .data = data,
+        };
+        custom_imgs[f] = &custom_dsc[f];
+        lv_img_cache_invalidate_src(&custom_dsc[f]);
+    }
+
+    if (image.count == 1) {
+        /* Still picture: nothing to animate, nothing to redraw. */
+        sel_art = lv_img_create(sel_canvas);
+        lv_img_set_src(sel_art, &custom_dsc[0]);
+    } else {
+        sel_art = lv_animimg_create(sel_canvas);
+        lv_animimg_set_src(sel_art, (const void **)custom_imgs, image.count);
+        lv_animimg_set_duration(sel_art, (uint32_t)image.count * image.frame_ms);
+        lv_animimg_set_repeat_count(sel_art, LV_ANIM_REPEAT_INFINITE);
+        lv_animimg_start(sel_art);
+    }
+    lv_obj_align(sel_art, LV_ALIGN_TOP_LEFT, CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_CUSTOM_X,
+                 0);
+
+    return true;
+}
+
 static void sel_apply(uint8_t idx) {
     if (sel_canvas == NULL) {
         return;
     }
 
-    if (idx >= ARRAY_SIZE(sel_anims)) {
-        idx = 0;
-    }
-
     if (sel_art) {
         lv_obj_del(sel_art);
         sel_art = NULL;
+    }
+
+    if (idx == NICE_OLED_ANIM_CUSTOM && custom_apply()) {
+        return;
+    }
+
+    if (idx >= ARRAY_SIZE(sel_anims)) {
+        idx = 0;
     }
 
     sel_art = lv_animimg_create(sel_canvas);

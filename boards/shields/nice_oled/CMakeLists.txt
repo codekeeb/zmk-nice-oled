@@ -58,6 +58,9 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_NICE_OLED_WIDGET_STATUS)
       # Relay para fijar la animacion por indice desde el central
       # (ZMK Studio). Ver src/behavior_oled_set.c.
       zephyr_library_sources(src/behavior_oled_set.c)
+      # The customer's own picture, sent from the web configurator.
+      zephyr_library_sources(src/oled_image.c)
+      zephyr_library_sources(src/behavior_oled_image.c)
     endif()
 
     # Ciclo de la vista de WPM de la pantalla central.

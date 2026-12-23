@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+
+description: Internal split relay carrying a picture for the peripheral OLED (not for keymaps)
+
+compatible: "zmk,behavior-oled-image"
+
+include: two_param.yaml

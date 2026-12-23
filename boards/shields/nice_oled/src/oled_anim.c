@@ -16,6 +16,7 @@
 
 #include <nice_oled/events/oled_anim_changed.h>
 #include <nice_oled/oled_anim.h>
+#include <nice_oled/oled_image.h>
 
 ZMK_EVENT_IMPL(zmk_oled_anim_changed);
 
@@ -39,7 +40,9 @@ static int oled_anim_settings_set(const char *name, size_t len, settings_read_cb
 
         int rc = read_cb(cb_arg, &current_anim, sizeof(current_anim));
         if (rc >= 0) {
-            if (current_anim >= NICE_OLED_ANIM_COUNT) {
+            /* The custom picture may not be loaded yet: if it turns out
+             * to be missing, the screen falls back to the first one. */
+            if (current_anim > NICE_OLED_ANIM_CUSTOM) {
                 current_anim = 0;
             }
             /* Si la pantalla ya se dibujo, el evento la actualiza. */
@@ -57,7 +60,9 @@ SETTINGS_STATIC_HANDLER_DEFINE(nice_oled, "nice_oled", NULL, oled_anim_settings_
 #endif /* IS_ENABLED(CONFIG_SETTINGS) */
 
 void nice_oled_anim_next(void) {
-    current_anim = (current_anim + 1) % NICE_OLED_ANIM_COUNT;
+    uint8_t count = NICE_OLED_ANIM_COUNT + (nice_oled_image_info_get().count > 0 ? 1 : 0);
+
+    current_anim = (current_anim + 1) % count;
 
     raise_changed();
 
@@ -69,7 +74,8 @@ void nice_oled_anim_next(void) {
 /* CODEKEEB: misma ruta que _next (evento + persistencia), pero eligiendo
  * la animacion en vez de ciclar, que es lo que necesita un selector. */
 int nice_oled_anim_set(uint8_t idx) {
-    if (idx >= NICE_OLED_ANIM_COUNT) {
+    if (idx >= NICE_OLED_ANIM_COUNT &&
+        !(idx == NICE_OLED_ANIM_CUSTOM && nice_oled_image_info_get().count > 0)) {
         return -EINVAL;
     }
 
@@ -77,6 +83,12 @@ int nice_oled_anim_set(uint8_t idx) {
         return 0;
     }
 
+    nice_oled_anim_show(idx);
+
+    return 0;
+}
+
+void nice_oled_anim_show(uint8_t idx) {
     current_anim = idx;
 
     raise_changed();
@@ -84,6 +96,6 @@ int nice_oled_anim_set(uint8_t idx) {
 #if IS_ENABLED(CONFIG_SETTINGS)
     settings_save_one("nice_oled/anim", &current_anim, sizeof(current_anim));
 #endif
-
-    return 0;
 }
+
+void nice_oled_anim_refresh(void) { raise_changed(); }
