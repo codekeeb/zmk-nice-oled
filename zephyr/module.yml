@@ -1,0 +1,6 @@
+name: codekeeb-common
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

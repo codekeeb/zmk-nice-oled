@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Which LEDs carry the built-in layer colours (src/fx/layer_color.c), as
+  indices of the chain. The wiring is the only thing that changes from one
+  CODE/KEEB board to another, so each board says it in its overlays.
+
+compatible: "codekeeb,layer-pixels"
+
+properties:
+  thumb-pixels:
+    type: array
+    required: true
+    description: Thumb keys, same indices on both halves.
+  arrow-pixels:
+    type: array
+    required: true
+    description: Arrow cluster of LOWER, right half.
+  bt-clear-pixel:
+    type: int
+    required: true
+    description: BT_CLR key of RAISE, left half.
+  bt-profile-pixels:
+    type: array
+    required: true
+    description: Bluetooth profile keys 1 to 5 of RAISE, left half.
