@@ -100,7 +100,7 @@ for n,sub,p,N in T:
     for f in range(N):
         im=Image.new("RGB",(W,HH),BG); 
         for v in(0,1): board(im,TOP[v],R[v],f,[q for pf,q in p if pf<=f<pf+4])
-        d=ImageDraw.Draw(im); d.text((60,60),n,font=fn(64,1),fill=(245,245,245)); d.text((62,150),sub if sub!="heat" else "Cada pulsación calienta la tecla" if f<t*30 else "Muy caliente: prende las de al lado" if f<(t+4)*30 else "Sin escribir, se enfría",font=fn(34),fill=(170,175,185))
+        d=ImageDraw.Draw(im); d.text((60,60),n,font=fn(64,1),fill=(245,245,245)); d.text((62,150),sub if sub!="heat" else "Cada pulsación calienta la tecla" if f<t*30 else "Muy caliente: azul, y prende las de al lado" if f<(t+4)*30 else "Sin escribir, se enfría",font=fn(34),fill=(170,175,185))
         d.text((62,265),"ANTES",font=fn(36,1),fill=(150,155,165)); d.text((62,785),"PROPUESTA",font=fn(36,1),fill=(245,245,245)); d.text((62,1290),"Simulación con el código real · Sofle Choc",font=fn(24),fill=(110,115,125))
         ff.stdin.write(im.tobytes())
         if f in(N//2-30,) or (n=="HEATMAP" and f in(int((t)*30),int((t+1.9)*30),int((t+3.7)*30),int((t+7)*30))): im.save(f"out_{n}_{f:04d}.png")

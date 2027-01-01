@@ -1,8 +1,9 @@
 import re,sys
 NEW={
-"HEATMAP":("heatmap","""        /* From ember to white hot. */
-        colors = <HSL(0, 100, 6) HSL(0, 100, 25) HSL(6, 100, 45)
-                  HSL(16, 100, 50) HSL(32, 100, 55) HSL(40, 100, 80)>;
+"HEATMAP":("heatmap","""        /* Ember, red, orange, yellow, a touch of white and blue: the last
+         * two are the keys hot enough to light the ones next to them. */
+        colors = <HSL(0, 100, 6) HSL(0, 100, 25) HSL(6, 100, 45) HSL(16, 100, 50)
+                  HSL(34, 100, 52) HSL(40, 100, 80) HSL(195, 100, 60) HSL(200, 100, 55)>;
         heat-per-press = <22>;
         cooling = <2500>;
 """),
