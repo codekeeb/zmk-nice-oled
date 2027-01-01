@@ -63,7 +63,7 @@ say("heatmap: F after each press:",[tuple(r[0][10+4*i][3*f:3*f+3]) for i in rang
 say("heatmap: all dark at frame",max([i for i,x in enumerate(r[0]) if any(x)],default=0)+1,"(last press at 38)")
 say("heatmap: frames still drawn when cold:",len([1 for x in r[0][-5:] if any(x)]))
 # ---- video
-W,HH=1080,1350; S=4.1; TOP={0:330,1:850}; BG=(14,15,18)
+W,HH=1080,1350; S=3.72; TOP={0:330,1:850}; BG=(14,15,18)
 fn=lambda n,b=False:ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"%("-Bold" if b else ""),n)
 def disp(c): return tuple(int(255*(v/255)**(1/2.2)) for v in c)
 def board(img,y0,res,f,pressed):
@@ -71,12 +71,12 @@ def board(img,y0,res,f,pressed):
     for s in("left","right"):
         fr,px,keys,_=res[s]; own={keys[p] for p in range(58) if side(p)==s}
         for i,(x,y) in enumerate(px):
-            X=48+x*S; Y=35+y*S*0.92; c=disp(fr[f][3*i:3*i+3])
+            X=50+(x+(23 if s=="right" else 0))*S; Y=45+y*S; c=disp(fr[f][3*i:3*i+3])
             g.ellipse([X/4-15,Y/4-15,X/4+15,Y/4+15],fill=tuple(v//2 for v in c)) if max(c)>25 else None
             if i in own: caps.append((X,Y,c,any(keys[p]==i and side(p)==s for p in pressed)))
     img.paste(glow.filter(ImageFilter.GaussianBlur(7)).resize((W,420)),(0,y0)); d=ImageDraw.Draw(img)
     for X,Y,c,hit in caps:
-        m=tuple(max(26,int(v*.95)) for v in c); d.rounded_rectangle([X-33,y0+Y-33,X+33,y0+Y+33],12,fill=m,outline=(240,240,240) if hit else (46,48,54),width=4 if hit else 2)
+        m=tuple(max(26,int(v*.95)) for v in c); d.rounded_rectangle([X-32,y0+Y-32,X+32,y0+Y+32],12,fill=m,outline=(240,240,240) if hit else (46,48,54),width=4 if hit else 2)
 def typed(text,start,cps,rng):
     t=start; out=[]
     for c in text:
@@ -85,17 +85,17 @@ def typed(text,start,cps,rng):
 rng=random.Random(5); T=[]
 a,t=typed("el fuego sube cuando escribes de verdad y las teclas que mas usas se calientan",0.6,7.5,rng)
 a+=[(int((t+.5+i/7)*30),POS["f"]) for i in range(9)]+[(int((t+2.3+i/7)*30),POS["j"]) for i in range(9)]
-T.append(("HEATMAP","Cada pulsación calienta la tecla",a,int((t+13)*30)))
+T.append(("HEATMAP","heat",a,int((t+13)*30)))
 for n,sub in(("FIRE","Llamas de verdad, no un degradado"),("OCEAN","Agua que se mueve"),("RIPPLE","Las ondas ya no se tapan al cruzarse"),("SPARKLE","Ahora salen los dos colores")):
-    p=typed("hola que tal estas",.5,6,random.Random(3))[0] if n=="RIPPLE" else []; T.append((n,sub,p,240))
+    p=typed("las ondas ahora se cruzan bien",.5,6,random.Random(3))[0] if n=="RIPPLE" else []; T.append((n,sub,p,240))
 ff=subprocess.Popen("ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s 1080x1350 -r 30 -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart out_video.mp4".split(),stdin=subprocess.PIPE)
 for n,sub,p,N in T:
     R=[run(n,v,p,N) for v in(0,1)]
     for f in range(N):
         im=Image.new("RGB",(W,HH),BG); 
         for v in(0,1): board(im,TOP[v],R[v],f,[q for pf,q in p if pf<=f<pf+4])
-        d=ImageDraw.Draw(im); d.text((60,60),n,font=fn(64,1),fill=(245,245,245)); d.text((62,150),sub,font=fn(34),fill=(170,175,185))
+        d=ImageDraw.Draw(im); d.text((60,60),n,font=fn(64,1),fill=(245,245,245)); d.text((62,150),sub if sub!="heat" else "Cada pulsación calienta la tecla" if f<t*30 else "Muy caliente: prende las de al lado" if f<(t+4)*30 else "Sin escribir, se enfría",font=fn(34),fill=(170,175,185))
         d.text((62,265),"ANTES",font=fn(36,1),fill=(150,155,165)); d.text((62,785),"PROPUESTA",font=fn(36,1),fill=(245,245,245)); d.text((62,1290),"Simulación con el código real · Sofle Choc",font=fn(24),fill=(110,115,125))
         ff.stdin.write(im.tobytes())
-        if f in(N//2,) or (n=="HEATMAP" and f in(int((t)*30),int((t+1.9)*30),int((t+3.7)*30),int((t+7)*30))): im.save(f"out_{n}_{f:04d}.png")
+        if f in(N//2-30,) or (n=="HEATMAP" and f in(int((t)*30),int((t+1.9)*30),int((t+3.7)*30),int((t+7)*30))): im.save(f"out_{n}_{f:04d}.png")
 ff.stdin.close(); assert ff.wait()==0

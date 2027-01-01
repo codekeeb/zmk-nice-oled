@@ -3,8 +3,8 @@ NEW={
 "HEATMAP":("heatmap","""        /* From ember to white hot. */
         colors = <HSL(0, 100, 6) HSL(0, 100, 25) HSL(6, 100, 45)
                   HSL(16, 100, 50) HSL(32, 100, 55) HSL(40, 100, 80)>;
-        heat-per-press = <28>;
-        cooling = <3000>;
+        heat-per-press = <22>;
+        cooling = <2500>;
 """),
 "FIRE":("noise","""        colors = <HSL(0, 100, 0) HSL(0, 100, 20) HSL(8, 100, 48)
                   HSL(20, 100, 50) HSL(36, 100, 55)>;
@@ -16,12 +16,12 @@ NEW={
         contrast = <110>;
 """),
 "OCEAN":("noise","""        colors = <HSL(225, 100, 14) HSL(215, 100, 35) HSL(190, 100, 45)
-                  HSL(170, 100, 50) HSL(180, 100, 80)>;
+                  HSL(170, 100, 50) HSL(180, 100, 68)>;
         angle = <0>;
         scale = <55>;
         drift = <18>;
         change = <3000>;
-        contrast = <170>;
+        contrast = <150>;
 """)}
 def patch(s):
     nl="\r\n" if "\r\n" in s else "\n"; s=s.replace("\r\n","\n")
