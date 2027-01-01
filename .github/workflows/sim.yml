@@ -1,0 +1,16 @@
+on: {push: {branches: [rgb-effects-sim]}}
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: 846eb23a495c9e4d29d8e79035019599fbcba81f, path: old}
+      - run: |
+          set -o pipefail
+          (sudo apt-get update -q; sudo apt-get install -qy ffmpeg fonts-dejavu-core python3-pil) >/dev/null 2>&1
+          /usr/bin/python3 sim/sim.py 2>&1 | tee out_log.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: sim, path: "out_*"}
