@@ -63,6 +63,12 @@ say("heatmap: F after each press:",[tuple(r[0][10+4*i][3*f:3*f+3]) for i in rang
 say("heatmap: all dark at frame",max([i for i,x in enumerate(r[0]) if any(x)],default=0)+1,"(last press at 38)")
 say("heatmap: frames still drawn when cold:",len([1 for x in r[0][-5:] if any(x)]))
 # ---- video
+pr=None
+def ripdbg():
+    p=typed("las ondas ahora se cruzan bien",.5,6,random.Random(3))[0]
+    L=[pf for pf,q in p if side(q)=="left"]; say("left presses at",L)
+    for v in(0,1):
+        r=run("RIPPLE",v,p,240)["left"]; say(v,"codes",r[3]); say(" ".join(str(lum(x)) for x in r[0][:130]))
 W,HH=1080,1350; S=3.72; TOP={0:330,1:850}; BG=(14,15,18)
 fn=lambda n,b=False:ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"%("-Bold" if b else ""),n)
 def disp(c): return tuple(int(255*(v/255)**(1/2.2)) for v in c)
@@ -82,7 +88,7 @@ def typed(text,start,cps,rng):
     for c in text:
         out.append((int(t*30),POS[c])); t+=rng.uniform(.6,1.4)/cps
     return out,t
-rng=random.Random(5); T=[]
+ripdbg(); rng=random.Random(5); T=[]
 a,t=typed("el fuego sube cuando escribes de verdad y las teclas que mas usas se calientan",0.6,7.5,rng)
 a+=[(int((t+.5+i/7)*30),POS["f"]) for i in range(9)]+[(int((t+2.3+i/7)*30),POS["j"]) for i in range(9)]
 T.append(("HEATMAP","heat",a,int((t+13)*30)))
