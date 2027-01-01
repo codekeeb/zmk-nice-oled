@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Smooth random field drifting over the keys: flames, water...
+  Follows the global rotation, hue and speed.
+
+compatible: "zmk,rgb-fx-noise"
+
+include: rgb-fx-base.yaml
+
+properties:
+  colors:
+    type: array
+    required: true
+    description: Palette in HSL format, from the lowest level to the highest.
+
+  angle:
+    type: int
+    default: 0
+    description: Where it drifts to, in degrees (0 right, 90 down, 270 up).
+
+  scale:
+    type: int
+    default: 30
+    description: Size of the patches, in position units (a key is about 20).
+
+  drift:
+    type: int
+    default: 30
+    description: Speed of the drift, in position units per second.
+
+  change:
+    type: int
+    default: 1500
+    description: How long a patch lasts, in milliseconds.
+
+  slope:
+    type: int
+    default: 0
+    description: How much the level drops along the drift, in percent.
+
+  contrast:
+    type: int
+    default: 100
+    description: Difference between the patches, in percent.

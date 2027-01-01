@@ -59,7 +59,7 @@ static int fx_ripple_on_key_press(const struct device *dev, const zmk_event_t *e
 
     if ((pos_event = as_zmk_position_state_changed(event)) == NULL) {
         // Event not supported.
-        return -ENOTSUP;
+        return 0;
     }
 
     if (!pos_event->state) {
@@ -73,8 +73,12 @@ static int fx_ripple_on_key_press(const struct device *dev, const zmk_event_t *e
     }
 
     if (data->num_events == config->event_buffer_size) {
-        // Event buffer is full - new key press events are dropped.
-        return -ENOMEM;
+        /* CODEKEEB: drop the oldest wave. Upstream refused the new one with
+         * an error, which stops the event before it reaches the rest of the
+         * listeners; and a full buffer (start == end) was never drawn nor
+         * emptied, so the effect stayed dead. */
+        data->events_start = (data->events_start + 1) % config->event_buffer_size;
+        data->num_events -= 1;
     }
 
     data->event_buffer[data->events_end].pixel_id =
@@ -103,7 +107,8 @@ static void fx_ripple_render_frame(const struct device *dev, struct rgb_fx_pixel
 
     size_t i = data->events_start;
 
-    while (i != data->events_end) {
+    /* Counted, not compared with events_end: they match when it is full. */
+    for (size_t left = data->num_events; left > 0; --left) {
         struct fx_ripple_event *event = &data->event_buffer[i];
 
         // Render all pixels for each event
@@ -121,8 +126,12 @@ static void fx_ripple_render_frame(const struct device *dev, struct rgb_fx_pixel
                     .b = intensity * data->color_rgb.b,
                 };
 
-                pixels[pixel_map[j]].value = zmk_apply_blending_mode(pixels[pixel_map[j]].value,
-                                                                     color, config->blending_mode);
+                pixels[pixel_map[j]].value = __zmk_apply_blending_mode(
+                    pixels[pixel_map[j]].value, color,
+                    /* Crossing waves add up: one's edge used to darken the other. */
+                    config->blending_mode == ZMK_RGB_FX_BLENDING_MODE_NORMAL
+                        ? ZMK_RGB_FX_BLENDING_MODE_LIGHTEN
+                        : config->blending_mode);
             }
         }
 

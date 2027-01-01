@@ -71,10 +71,9 @@ static void fx_solid_render_frame(const struct device *dev, struct rgb_fx_pixel 
         return;
     }
 
-    // Request frames on counter reset
-    if (data->counter == 0) {
-        zmk_rgb_fx_request_frames(config->duration);
-    }
+    /* CODEKEEB: one by one. Upstream asked for the whole cycle when it
+     * began, so after an idle stop halfway the color stayed frozen. */
+    zmk_rgb_fx_request_frames(1);
 
     fx_solid_update_color(dev);
 }

@@ -18,6 +18,7 @@ if(CONFIG_ZMK_RGB_FX)
     src/fx/solid.c
     src/fx/matrix.c
     src/fx/heatmap.c
+    src/fx/noise.c
     src/fx/layer_color.c
     src/fx/key_colors.c)
 endif()

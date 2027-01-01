@@ -6,6 +6,8 @@
 
 #include <stdlib.h>
 
+#include <zephyr/sys/util.h>
+
 #include <zmk/rgb_fx.h>
 
 static float float_mod(float a, float b) {
@@ -117,6 +119,17 @@ void zmk_interpolate_rgb(const struct zmk_color_rgb *from, const struct zmk_colo
     result->r = from->r + (to->r - from->r) * step;
     result->g = from->g + (to->g - from->g) * step;
     result->b = from->b + (to->b - from->b) * step;
+}
+
+void zmk_rgb_fx_palette(const struct zmk_color_hsl *colors, uint8_t num_colors, float level,
+                        struct zmk_color_rgb *result) {
+    float at = CLAMP(level, 0.0f, 1.0f) * (float)(num_colors - 1);
+    uint8_t from = MIN((uint8_t)at, num_colors - 2);
+    struct zmk_color_rgb a, b;
+
+    zmk_hsl_to_rgb(&colors[from], &a);
+    zmk_hsl_to_rgb(&colors[from + 1], &b);
+    zmk_interpolate_rgb(&a, &b, result, at - (float)from);
 }
 
 struct zmk_color_rgb __zmk_apply_blending_mode(struct zmk_color_rgb base_value,

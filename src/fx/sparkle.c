@@ -45,8 +45,10 @@ static void fx_sparkle_generate_pixel(const struct device *dev, uint8_t ipx, boo
     if (config->num_colors > 1) {
         struct zmk_color_hsl color;
 
+        /* CODEKEEB: an even mix. Upstream used 1 / x: almost always the
+         * first color, and a division by zero one time in a hundred. */
         zmk_interpolate_hsl(&config->colors[0], &config->colors[1], &color,
-                            1.0f / (float)(rand() % 100));
+                            (float)(rand() % 101) / 100.0f);
         zmk_hsl_to_rgb(&color, &data->pixels[ipx].color);
     } else {
         zmk_hsl_to_rgb(&config->colors[0], &data->pixels[ipx].color);
@@ -58,7 +60,8 @@ static void fx_sparkle_generate_pixel(const struct device *dev, uint8_t ipx, boo
     data->pixels[ipx].step = 1.0f / (float)data->pixels[ipx].total_frames;
 
     if (offset_counter) {
-        data->pixels[ipx].counter = rand() % data->pixels[ipx].counter;
+        /* From 1: it is decremented before use, and 0 would wrap around. */
+        data->pixels[ipx].counter = 1 + rand() % (data->pixels[ipx].counter - 1);
     }
 }
 

@@ -90,6 +90,13 @@ void zmk_interpolate_hsl(const struct zmk_color_hsl *from, const struct zmk_colo
 void zmk_interpolate_rgb(const struct zmk_color_rgb *from, const struct zmk_color_rgb *to,
                          struct zmk_color_rgb *result, float step);
 
+/**
+ * Colour at a level from 0 to 1 (clamped) of a palette of evenly spaced
+ * stops, mixed in RGB. The global hue applies.
+ */
+void zmk_rgb_fx_palette(const struct zmk_color_hsl *colors, uint8_t num_colors, float level,
+                        struct zmk_color_rgb *result);
+
 void zmk_rgb_fx_request_frames(uint32_t frames);
 
 /* Global hue offset in degrees (0-359); see color.c. */
