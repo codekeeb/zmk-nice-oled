@@ -721,7 +721,7 @@ config NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_Y
 ## LUNA WIDGET POSITION {{{
 config NICE_OLED_WIDGET_LUNA_CUSTOM_X
     int "Luna widget X position"
-    default 50 if NICE_OLED_ON # 40 wide, same top edge as the dog
+    default 58 if NICE_OLED_ON # between the battery and the modifiers
     default 100 if NICE_EPAPER_ON
     default 100
 
@@ -775,7 +775,7 @@ config NICE_OLED_WIDGET_MODIFIERS_CUSTOM_X
 
 config NICE_OLED_WIDGET_MODIFIERS_CUSTOM_Y
     int "Modifiers widget Y position"
-    default 100 if NICE_OLED_ON
+    default 103 if NICE_OLED_ON
     default 62 if NICE_EPAPER_ON
     default 100
 ##}}}

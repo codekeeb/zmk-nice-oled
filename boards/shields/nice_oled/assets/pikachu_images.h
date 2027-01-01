@@ -1,7 +1,7 @@
 #pragma once
 #include <lvgl.h>
 
-/* 40x32 in panel coordinates, read as 32 wide x 40 high. */
+/* 37x32 in panel coordinates, read as 32 wide x 37 high. */
 
 #define PIKA_SIT_COUNT 28
 #define PIKA_SIT_MS 7840
