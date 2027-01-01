@@ -24,11 +24,15 @@ jobs:
             gcc -O1 -w -DLV_CONF_SKIP -DLV_COLOR_DEPTH=1 -DLV_DISP_DEF_REFR_PERIOD=$p \
               -Ilvgl -I. -Iboards/shields/nice_oled/widgets $(find lvgl/src -name '*.c') \
               boards/shields/nice_oled/assets/codekeeb_logo.c \
-              boards/shields/nice_oled/widgets/logo_anim.c tools/codekeeb_logo/test.c -lm -o test_$p 2>&1 | tee -a build.txt
+              boards/shields/nice_oled/widgets/logo_anim.c tools/codekeeb_logo/play.c -lm -o test_$p 2>&1 | tee -a build.txt
           done
           { echo "refresh 10"; ./test_10 0 && ./test_10 28; } | tee result.txt
           { echo "refresh 30 (default, for comparison)"; ./test_30 28 || true; } | tee -a result.txt
         shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: logo, path: "*.txt"}
+        with:
+          name: logo
+          path: |
+            build.txt
+            result.txt
