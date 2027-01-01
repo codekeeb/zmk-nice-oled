@@ -76,6 +76,9 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_NICE_OLED_WIDGET_STATUS)
     endif()
 
     zephyr_library_sources(assets/luna_images.c)
+    if(NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+      zephyr_library_sources(assets/pikachu_images.c)
+    endif()
     zephyr_library_sources(assets/bongo_cat_images.c)
 
 
