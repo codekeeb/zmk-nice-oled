@@ -1,0 +1,33 @@
+# Plays the logo animation on the real LVGL.
+on:
+  push:
+    paths:
+      - boards/shields/nice_oled/assets/codekeeb_logo.c
+      - boards/shields/nice_oled/widgets/logo_anim.*
+      - tools/codekeeb_logo/**
+      - .github/workflows/logo.yml
+
+jobs:
+  logo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The LVGL commit ZMK's Zephyr uses.
+      - uses: actions/checkout@v4
+        with:
+          repository: zmkfirmware/lvgl
+          ref: 8a6a2d1d29d17d1e4bdc94c243c146a39d635fdd
+          path: lvgl
+      - run: |
+          for p in 10 30; do
+            gcc -O1 -w -DLV_CONF_SKIP -DLV_COLOR_DEPTH=1 -DLV_DISP_DEF_REFR_PERIOD=$p \
+              -Ilvgl -I. -Iboards/shields/nice_oled/widgets $(find lvgl/src -name '*.c') \
+              boards/shields/nice_oled/assets/codekeeb_logo.c \
+              boards/shields/nice_oled/widgets/logo_anim.c tools/codekeeb_logo/test.c -lm -o test_$p
+          done
+          { echo "refresh 10"; ./test_10 0 && ./test_10 28; } | tee result.txt
+          { echo "refresh 30 (default, for comparison)"; ./test_30 28 || true; } | tee -a result.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: logo, path: result.txt}

@@ -25,6 +25,12 @@ config LV_Z_VDB_SIZE
     default 100 if NICE_EPAPER_ON
     default 100 if NICE_CUSTOM_ON
 
+# The logo moves in 40 ms steps: with LVGL's default of 30 ms they would
+# last 30 or 60 ms by turns. Only on the half that shows the animations;
+# nothing is redrawn while the picture does not change.
+config LV_DISP_DEF_REFR_PERIOD
+    default 10 if NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_SELECTABLE && ZMK_SPLIT && !ZMK_SPLIT_ROLE_CENTRAL
+
 config LV_DPI_DEF
     default 148 if NICE_OLED_ON
     default 161 if NICE_EPAPER_ON
