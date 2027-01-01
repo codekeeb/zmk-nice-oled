@@ -16,12 +16,12 @@ properties:
 
   heat-per-press:
     type: int
-    default: 28
+    default: 22
     description: Heat added by each press, in percent of white hot.
 
   cooling:
     type: int
-    default: 3000
+    default: 2500
     description: Time to lose half the heat, in milliseconds.
 
   reach:

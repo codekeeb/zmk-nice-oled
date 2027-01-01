@@ -24,7 +24,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 /* Heat goes from 0 (cold) to 1 (white hot). Above CATCH a key sets its
  * neighbours alight, up to SPREAD: below CATCH, so a flame never travels
  * further than the keys next to the one being hammered. */
-#define HEAT_CATCH 0.80f
+#define HEAT_CATCH 0.86f
 #define HEAT_SPREAD 0.62f
 #define HEAT_SPREAD_RATE 0.12f
 /* Colder than this the key goes out. */
