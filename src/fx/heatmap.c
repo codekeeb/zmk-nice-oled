@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  *
  * Heatmap effect: every press heats its key, which goes through the
- * palette from ember to white hot. Past a point the flame catches on the
+ * palette like a real flame, from ember to blue. Past a point the flame catches on the
  * keys next to it, and everything cools down when the typing stops.
  * Only reacts to keys on its own half.
  */
@@ -21,11 +21,11 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-/* Heat goes from 0 (cold) to 1 (white hot). Above CATCH a key sets its
+/* Heat goes from 0 (cold) to 1 (blue hot). Above CATCH a key sets its
  * neighbours alight, up to SPREAD: below CATCH, so a flame never travels
  * further than the keys next to the one being hammered. */
 #define HEAT_CATCH 0.86f
-#define HEAT_SPREAD 0.62f
+#define HEAT_SPREAD 0.50f
 #define HEAT_SPREAD_RATE 0.12f
 /* Colder than this the key goes out. */
 #define HEAT_OUT 0.02f
