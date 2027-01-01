@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 description: |
-  Every press heats its key, from ember to white hot. A very hot key sets
+  Every press heats its key, from ember to blue. A very hot key sets
   the ones next to it alight, and everything cools down without typing.
 
 compatible: "zmk,rgb-fx-heatmap"
@@ -12,12 +12,12 @@ properties:
   colors:
     type: array
     required: true
-    description: Palette in HSL format, from barely warm to white hot.
+    description: Palette in HSL format, from barely warm to the hottest.
 
   heat-per-press:
     type: int
     default: 22
-    description: Heat added by each press, in percent of white hot.
+    description: Heat added by each press, in percent of the hottest.
 
   cooling:
     type: int
