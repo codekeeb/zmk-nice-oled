@@ -14,7 +14,8 @@ uint8_t zmk_rgb_fx_get_pixel_distance(size_t a, size_t b) {
     return sqrt(pow(px[a].position_x - px[b].position_x, 2) + pow(px[a].position_y - px[b].position_y, 2)) * 255 / 360;
 }
 void zmk_rgb_fx_request_frames(uint32_t f) { if (f > countdown) countdown = f; }
-void sim_start(uint32_t s) { seed = s; fx_init(); rgb_fx_start(&fxdev); }
+void sim_idle(void);
+void sim_start(uint32_t s) { seed = s; sim_idle(); fx_init(); rgb_fx_start(&fxdev); }
 void sim_idle(void) { rgb_fx_stop(&fxdev); countdown = 0; }
 void sim_wake(void) { rgb_fx_start(&fxdev); zmk_rgb_fx_request_frames(1); }
 int sim_press(int pos) {
